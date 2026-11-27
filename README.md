@@ -1,6 +1,6 @@
 # AudioDeDRM
 
-<img width="1680" height="1250" alt="L" src="https://github.com/user-attachments/assets/de195959-5c99-47d9-b568-4aa94053011b" /> 
+<img width="168" height="125" alt="L" src="https://github.com/user-attachments/assets/de195959-5c99-47d9-b568-4aa94053011b" /> 
 
 音频解密整合工具 | Audio decryption toolkit
 
