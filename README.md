@@ -27,11 +27,11 @@ Linux 与 Windows 的构建、安装和发布物互不混放；平台专属文�
 
 ## 构建
 
-依赖 Qt 6.4+（Core/Gui/Widgets）、CMake 3.21+、C++20 编译器。
+依赖 Qt 6.4+（Core/Gui/Widgets）、CMake 、C++20 编译器。
 
 ```bash
-./linux/build-linux.sh       # Linux
-./windows/build-windows.sh   # Windows（Fedora 交叉编译）
+./linux/build-linux.sh
+./windows/build-windows.sh
 ```
 
 Linux/Windows 的详细依赖、原生 MSVC/MSYS2 构建说明见
