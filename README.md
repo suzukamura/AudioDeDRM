@@ -1,5 +1,7 @@
 # AudioDeDRM
 
+<img width="1680" height="1250" alt="L" src="https://github.com/user-attachments/assets/de195959-5c99-47d9-b568-4aa94053011b" /> 
+
 音频解密整合工具 | Audio decryption toolkit
 
 酷狗音乐 KGM / KGMA / VPR 加密音频解锁工具，使用 Qt 6 与 C++20 编写。
