@@ -1,14 +1,14 @@
 # AudioDeDRM
 
 <p align="center">
-  <img src="docs/pride-nyancat/lesbian.gif?v=2" width="100" alt="Lesbian pride nyancat">
-  <img src="docs/pride-nyancat/gay.gif?v=2" width="100" alt="Gay pride nyancat">
-  <img src="docs/pride-nyancat/bisexual.gif?v=2" width="100" alt="Bisexual pride nyancat">
-  <img src="docs/pride-nyancat/transgender.gif?v=2" width="100" alt="Transgender pride nyancat">
-  <img src="docs/pride-nyancat/queer.gif?v=2" width="100" alt="Queer pride nyancat">
-  <img src="docs/pride-nyancat/asexual.gif?v=2" width="100" alt="Asexual pride nyancat">
-  <img src="docs/pride-nyancat/nonbinary.gif?v=2" width="100" alt="Non-binary pride nyancat">
-  <img src="docs/pride-nyancat/pansexual.gif?v=2" width="100" alt="Pansexual pride nyancat">
+  <img src="docs/pride-nyancat/lesbian.gif?v=2" width="50" alt="Lesbian pride nyancat">
+  <img src="docs/pride-nyancat/gay.gif?v=2" width="50" alt="Gay pride nyancat">
+  <img src="docs/pride-nyancat/bisexual.gif?v=2" width="50" alt="Bisexual pride nyancat">
+  <img src="docs/pride-nyancat/transgender.gif?v=2" width="50" alt="Transgender pride nyancat">
+  <img src="docs/pride-nyancat/queer.gif?v=2" width="50" alt="Queer pride nyancat">
+  <img src="docs/pride-nyancat/asexual.gif?v=2" width="50" alt="Asexual pride nyancat">
+  <img src="docs/pride-nyancat/nonbinary.gif?v=2" width="50" alt="Non-binary pride nyancat">
+  <img src="docs/pride-nyancat/pansexual.gif?v=2" width="50" alt="Pansexual pride nyancat">
 </p>
 
 <p align="center"><sub>Pride nyancats from <a href="https://github.com/mia1024/pride-nyancat">mia1024/pride-nyancat</a></sub></p>
