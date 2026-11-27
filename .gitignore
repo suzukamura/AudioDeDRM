@@ -1,0 +1,18 @@
+build/
+build-*/
+.toolchain/
+.research/
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles/
+*.user
+*.autosave
+
+# Windows cross-build SDK / outputs
+.toolchain-win/
+windows/build/
+windows/dist/
+windows/host-qt/
+windows/test/
+linux/build/
+linux/dist/

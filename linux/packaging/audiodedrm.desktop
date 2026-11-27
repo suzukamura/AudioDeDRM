@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=AudioDeDRM
+GenericName=Audio DRM Removal
+Comment=酷狗 KGM / KGMA / VPR 音频解锁工具
+Comment[zh_CN]=酷狗 KGM / KGMA / VPR 音频解锁工具
+Exec=audiodedrm %F
+TryExec=audiodedrm
+Icon=audiodedrm
+Terminal=false
+Categories=AudioVideo;
+Keywords=kgm;kgma;vpr;dedrm;decrypt;audio;酷狗;解锁;
+StartupNotify=true
+StartupWMClass=audiodedrm

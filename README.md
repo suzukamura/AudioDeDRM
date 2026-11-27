@@ -1,0 +1,53 @@
+# AudioDeDRM
+
+酷狗音乐 KGM / KGMA / VPR 加密音频解锁工具，使用 Qt 6 与 C++20 编写。
+
+## 目录
+
+- [linux/](linux/)：Linux 构建、安装与发布（`install.sh`、便携目录、tar.gz）
+- [windows/](windows/)：Windows 交叉编译/原生构建与便携 zip
+- `src/`、`resources/`、`CMakeLists.txt`：两个版本共用的源码与资源
+
+Linux 与 Windows 的构建、安装和发布物互不混放；平台专属文件只存在于各自目录。
+
+## 构建
+
+依赖 Qt 6.4+（Core/Gui/Widgets）、CMake 3.21+、C++20 编译器。
+
+```bash
+./linux/build-linux.sh       # Linux
+./windows/build-windows.sh   # Windows（Fedora 交叉编译）
+```
+
+Linux/Windows 的详细依赖、原生 MSVC/MSYS2 构建说明见
+[linux/README.md](linux/README.md) 与 [windows/README.md](windows/README.md)。
+
+## 安装
+
+Linux：
+
+```bash
+./linux/install.sh                  # 安装到 ~/.local
+sudo ./linux/install.sh --system    # 安装到 /usr/local
+./linux/install.sh --no-build       # 跳过构建
+./linux/install.sh --uninstall      # 卸载
+```
+
+Windows：解压 `windows/dist/AudioDeDRM-*-win64.zip`，双击 `audiodedrm.exe`。
+
+安装后运行 `audiodedrm`（图形界面）或 `audiodedrm --cli 文件...`。
+
+## 许可证
+
+本项目以 **GNU GPL v3.0 或更高版本** 发布，全文见 [LICENSE](LICENSE)。
+
+- KGM 解密算法与掩码表来自 [unlock-music](https://gitee.com/ix64/unlock-music)，MIT License，Copyright © 2019-2021 MengYX；
+- Qt 6 以 LGPL-3.0 / GPL-3.0 动态链接。
+
+完整第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 声明
+
+本软件仅供解锁您合法获取的音频，用于个人备份或在自己的设备上播放。请遵守所在地区法律；本软件与酷狗音乐无关联，因使用本软件产生的任何后果由使用者自行承担。本软件按“原样”提供，不附带任何担保。
+
+Copyright © 2026 AudioDeDRM contributors.
