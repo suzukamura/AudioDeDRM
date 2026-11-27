@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "decryptworker.h"
 
+#include "core/container.h"
 #include "core/kgmdecryptor.h"
 #include "pathutils.h"
 
@@ -52,9 +53,18 @@ void DecryptWorker::run(const QStringList &files, const QString &outputDir, bool
         const QByteArray head = file.peek(16);
         const auto *headRaw = reinterpret_cast<const std::uint8_t *>(head.constData());
         const std::span<const std::uint8_t> headSpan(headRaw, static_cast<std::size_t>(head.size()));
-        if (!kgm::Decryptor::looksLikeKgm(headSpan) && !kgm::Decryptor::looksLikeVpr(headSpan)) {
+        const dedrm::Container container =
+            dedrm::detectContainer(headSpan, info.fileName().toStdString());
+        if (dedrm::isPlanned(container)) {
             ++failureCount;
-            emit fileFinished(index, false, tr("不是 KGM / KGMA / VPR 文件（文件头不匹配）"),
+            emit fileFinished(index, false,
+                              QString::fromStdString(dedrm::plannedMessage(container)), QString());
+            continue;
+        }
+        if (container != dedrm::Container::Kgm && container != dedrm::Container::Vpr) {
+            ++failureCount;
+            emit fileFinished(index, false,
+                              tr("不支持的文件格式（当前支持 KGM / KGMA / VPR；NCM/QMC 计划中）"),
                               QString());
             continue;
         }

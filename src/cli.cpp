@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cli.h"
 
+#include "core/container.h"
 #include "core/kgmdecryptor.h"
 #include "maskloader.h"
 #include "pathutils.h"
@@ -135,9 +136,23 @@ int runCli(const QStringList &arguments)
         file.close();
 
         const auto *raw = reinterpret_cast<const std::uint8_t *>(data.constData());
+        const std::span<const std::uint8_t> input(raw, static_cast<std::size_t>(data.size()));
+        const dedrm::Container container =
+            dedrm::detectContainer(input, info.fileName().toStdString());
+        if (dedrm::isPlanned(container)) {
+            ++failureCount;
+            err << "FAIL " << path << "：" << QString::fromStdString(dedrm::plannedMessage(container))
+                << "\n";
+            continue;
+        }
+        if (container != dedrm::Container::Kgm && container != dedrm::Container::Vpr) {
+            ++failureCount;
+            err << "FAIL " << path
+                << "：不支持的文件格式（当前支持 KGM / KGMA / VPR；NCM/QMC 计划中）\n";
+            continue;
+        }
         const kgm::Decryptor decryptor(mask);
-        const kgm::Result result = decryptor.decrypt(
-            std::span<const std::uint8_t>(raw, static_cast<std::size_t>(data.size())));
+        const kgm::Result result = decryptor.decrypt(input);
 
         if (result.status != kgm::Status::Ok) {
             ++failureCount;

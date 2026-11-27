@@ -22,6 +22,7 @@
 - [linux/](linux/)：Linux 构建、安装与发布（`install.sh`、便携目录、tar.gz）
 - [windows/](windows/)：Windows 交叉编译/原生构建与便携 zip
 - `src/`、`resources/`、`CMakeLists.txt`：共用的源码与资源
+- [docs/FORMATS.md](docs/FORMATS.md)：格式支持状态与 NCM/QMC 接入计划
 
 Linux 与 Windows 的构建、安装和发布物互不混放；平台专属文件只存在于各自目录。
 

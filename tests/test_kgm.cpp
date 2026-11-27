@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/container.h"
 #include "core/kgmdecryptor.h"
 #include "core/kgmtables.h"
 #include "maskloader.h"
@@ -244,6 +245,25 @@ int main(int argc, char **argv)
                                    false)
               == dir.filePath(QStringLiteral("other-dedrm.flac")));
     }
+
+    // 13. Container detection for the planned NCM/QMC formats.
+    const std::array<std::uint8_t, 8> ncmMagic{0x43, 0x54, 0x45, 0x4E,
+                                               0x46, 0x44, 0x41, 0x4D};
+    const std::vector<std::uint8_t> ncmImage(ncmMagic.begin(), ncmMagic.end());
+    CHECK(dedrm::detectContainer(ncmImage, "song.ncm") == dedrm::Container::Ncm);
+    CHECK(dedrm::detectContainer(ncmImage, "song.qmc0") == dedrm::Container::Ncm);
+    CHECK(dedrm::detectContainer(kgmContainer, "song.ncm") == dedrm::Container::Kgm);
+    CHECK(dedrm::detectContainer(std::vector<std::uint8_t>{}, "song.mflac")
+          == dedrm::Container::Qmc);
+    CHECK(dedrm::detectContainer(std::vector<std::uint8_t>{}, "song.MGG")
+          == dedrm::Container::Qmc);
+    CHECK(dedrm::detectContainer(std::vector<std::uint8_t>{}, "song.mp3")
+          == dedrm::Container::Unknown);
+    CHECK(dedrm::isPlanned(dedrm::Container::Ncm));
+    CHECK(dedrm::isPlanned(dedrm::Container::Qmc));
+    CHECK(!dedrm::isPlanned(dedrm::Container::Kgm));
+    CHECK(dedrm::plannedMessage(dedrm::Container::Ncm).find("尚未实现")
+          != std::string::npos);
 
     std::printf("%s (%d failure(s))\n", g_failures == 0 ? "PASSED" : "FAILED", g_failures);
     return g_failures == 0 ? 0 : 1;

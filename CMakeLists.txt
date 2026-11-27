@@ -31,6 +31,8 @@ qt_add_executable(audiodedrm
     src/appicon.h
     src/maskloader.cpp
     src/maskloader.h
+    src/core/container.cpp
+    src/core/container.h
     src/core/kgmdecryptor.cpp
     src/core/kgmdecryptor.h
     src/core/masktable.cpp
@@ -91,6 +93,8 @@ if(AUDIODEDRM_BUILD_TESTS)
         src/pathutils.h
         src/maskloader.cpp
         src/maskloader.h
+        src/core/container.cpp
+        src/core/container.h
         src/core/kgmdecryptor.cpp
         src/core/kgmdecryptor.h
         src/core/masktable.cpp
