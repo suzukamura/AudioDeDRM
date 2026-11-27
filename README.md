@@ -1,6 +1,17 @@
 # AudioDeDRM
 
-<img width="168" height="125" alt="L" src="https://github.com/user-attachments/assets/de195959-5c99-47d9-b568-4aa94053011b" /> 
+<p align="center">
+  <img src="docs/pride-nyancat/lesbian.gif" width="100" alt="Lesbian pride nyancat">
+  <img src="docs/pride-nyancat/gay.gif" width="100" alt="Gay pride nyancat">
+  <img src="docs/pride-nyancat/bisexual.gif" width="100" alt="Bisexual pride nyancat">
+  <img src="docs/pride-nyancat/transgender.gif" width="100" alt="Transgender pride nyancat">
+  <img src="docs/pride-nyancat/queer.gif" width="100" alt="Queer pride nyancat">
+  <img src="docs/pride-nyancat/asexual.gif" width="100" alt="Asexual pride nyancat">
+  <img src="docs/pride-nyancat/nonbinary.gif" width="100" alt="Non-binary pride nyancat">
+  <img src="docs/pride-nyancat/pansexual.gif" width="100" alt="Pansexual pride nyancat">
+</p>
+
+<p align="center"><sub>Pride nyancats from <a href="https://github.com/mia1024/pride-nyancat">mia1024/pride-nyancat</a></sub></p>
 
 音频解密整合工具 | Audio decryption toolkit
 
@@ -46,7 +57,8 @@ Windows：解压 `windows/dist/AudioDeDRM-*-win64.zip`，双击 `audiodedrm.exe`
 本项目以 **GNU GPL v3.0 或更高版本** 发布，全文见 [LICENSE](LICENSE)。
 
 - KGM 解密算法与掩码表来自 [unlock-music](https://gitee.com/ix64/unlock-music)，MIT License，Copyright © 2019-2021 MengYX；
-- Qt 6 以 LGPL-3.0 / GPL-3.0 动态链接。
+- Qt 6 以 LGPL-3.0 / GPL-3.0 动态链接；
+- README 中的 Pride Nyancat GIF 来自 mia1024/pride-nyancat，BSD-3-Clause 风格许可，见 [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)。
 
 完整第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

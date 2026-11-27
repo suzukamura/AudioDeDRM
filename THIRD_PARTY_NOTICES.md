@@ -71,3 +71,16 @@ SOFTWARE.
 
 单元测试与手工验证使用 FFmpeg 生成合成音频，FFmpeg 仅作为开发/测试工具使用，
 不随本项目分发，也不是运行时依赖（FFmpeg 为 LGPL/GPL 许可）。
+
+---
+
+## 4. Pride Nyancat GIFs（BSD-3-Clause 风格）
+
+README 标题下方的 8 个 Pride Nyancat 动画来自：
+
+- 项目：<https://github.com/mia1024/pride-nyancat>
+- 文件：`docs/pride-nyancat/*.gif`
+- 版权：Copyright (c) 2020 Mia Celeste；动画由 K. Lange 开发
+- 修改：为适配 README 从原始 1676×1246 缩小到 110 px 宽
+- 许可证：BSD-3-Clause 风格，完整文本见
+  [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)
