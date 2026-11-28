@@ -11,10 +11,14 @@ AudioDeDRM 以 **GPL-3.0-or-later** 发布。本项目包含或链接以下第�
 
 ## 1. unlock-music（MIT）
 
-本项目移植了 unlock-music 的 KGM 解密实现：
+本项目移植了 unlock-music 的 KGM、NCM、QMC 解密实现：
 
 - `src/decrypt/kgm.ts` → `src/core/kgmdecryptor.cpp`、`src/core/kgmtables.h`
 - `public/static/kgm.mask` → `resources/kgm.mask`
+- `src/decrypt/ncm.ts` → `src/core/ncm/ncmdecryptor.cpp`
+- `src/decrypt/qmc.ts`、`qmc_cipher.ts`、`qmc_key.ts` → `src/core/qmc/qmcdecryptor.cpp`
+- `src/utils/tea.ts` → `src/core/qmc/qmcdecryptor.cpp`
+- `testdata/mflac*`、`mgg_*` → `tests/fixtures/qmc/`
 
 来源与版本信息：
 
@@ -84,3 +88,24 @@ README 标题下方的 8 个 Pride Nyancat 动画来自：
 - 修改：为适配 README 从原始 1676×1246 缩小到 110 px 宽
 - 许可证：BSD-3-Clause 风格，完整文本见
   [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)
+
+
+---
+
+## 5. tiny-AES-c（Unlicense / public domain）
+
+NCM 密钥解密使用 tiny-AES-c：
+
+- 来源：<https://github.com/kokke/tiny-AES-c>
+- 许可证：Unlicense，完整文本见 `third_party/tiny-aes-c/LICENSE`
+
+---
+
+## 6. TEA（BSD-3-Clause）
+
+QMC v2 的腾讯 TEA 密钥派生参考 Go `golang.org/x/crypto/tea` 与 unlock-music
+`src/utils/tea.ts`：
+
+- Copyright (c) 2015 The Go Authors
+- Copyright 2021 MengYX
+- BSD-3-Clause，完整文本见 `third_party/tea/LICENSE`

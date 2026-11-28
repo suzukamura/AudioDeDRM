@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
 
-project(AudioDeDRM VERSION 0.2.0 LANGUAGES CXX)
+project(AudioDeDRM VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,13 +35,19 @@ qt_add_executable(audiodedrm
     src/core/container.h
     src/core/kgmdecryptor.cpp
     src/core/kgmdecryptor.h
+    src/core/ncm/ncmdecryptor.cpp
+    src/core/ncm/ncmdecryptor.h
+    src/core/qmc/qmcdecryptor.cpp
+    src/core/qmc/qmcdecryptor.h
+    src/core/qmc/qmc_tables.h
+    third_party/tiny-aes-c/aes.c
     src/core/masktable.cpp
     src/core/masktable.h
     src/core/kgmtables.h
     resources.qrc
 )
 
-target_include_directories(audiodedrm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(audiodedrm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 target_link_libraries(audiodedrm PRIVATE Qt6::Widgets)
 target_compile_definitions(audiodedrm PRIVATE AUDIODEDRM_VERSION="${PROJECT_VERSION}")
 
@@ -97,12 +103,19 @@ if(AUDIODEDRM_BUILD_TESTS)
         src/core/container.h
         src/core/kgmdecryptor.cpp
         src/core/kgmdecryptor.h
+        src/core/ncm/ncmdecryptor.cpp
+        src/core/ncm/ncmdecryptor.h
+        src/core/qmc/qmcdecryptor.cpp
+        src/core/qmc/qmcdecryptor.h
+        src/core/qmc/qmc_tables.h
+        third_party/tiny-aes-c/aes.c
         src/core/masktable.cpp
         src/core/masktable.h
         src/core/kgmtables.h
         resources.qrc
     )
-    target_include_directories(kgm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_include_directories(kgm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+    target_compile_definitions(kgm_tests PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     target_link_libraries(kgm_tests PRIVATE Qt6::Core)
     add_test(NAME kgm_tests COMMAND kgm_tests)
 endif()

@@ -10,7 +10,7 @@
 一次 `windows/build-windows.sh` 会生成：
 
 ```text
-windows/dist/AudioDeDRM-0.2.0-win64/
+windows/dist/AudioDeDRM-0.3.0-win64/
 ├── audiodedrm.exe
 ├── Qt6Core.dll / Qt6Gui.dll / Qt6Widgets.dll
 ├── platforms/qwindows.dll
@@ -19,7 +19,7 @@ windows/dist/AudioDeDRM-0.2.0-win64/
 ├── qt.conf
 ├── lib*.dll（MinGW / ICU / FreeType / HarfBuzz 等）
 └── LICENSE / README.md / THIRD_PARTY_NOTICES.md
-windows/dist/AudioDeDRM-0.2.0-win64.zip
+windows/dist/AudioDeDRM-0.3.0-win64.zip
 ```
 
 解压后双击 `audiodedrm.exe` 即可运行，不需要预装 Qt 或 MinGW 运行库。
@@ -86,7 +86,7 @@ Windows 资源脚本 `windows/packaging/audiodedrm.rc` 会嵌入 `packaging/audi
 
 - `audiodedrm.exe --cli` 解密 `.kgm`，输出 MP3 的 MD5 与原始文件一致；
 - `--smoke-test --auto-start` 启动 Windows GUI（qwindows 插件），自动解密并写出结果；
-- exe 内含 9 个尺寸的图标资源与 VERSIONINFO，版本 0.2.0。
+- exe 内含 9 个尺寸的图标资源与 VERSIONINFO，版本 0.3.0。
 
 未在实体 Windows 机器上运行测试，发布前建议在 Windows 10/11 x64 上做一次冒烟测试。
 

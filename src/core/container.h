@@ -25,10 +25,4 @@ Container detectContainer(std::span<const std::uint8_t> data,
 
 const char *containerName(Container container) noexcept;
 
-// True for NCM/QMC: recognized but not decryptable yet.
-bool isPlanned(Container container) noexcept;
-
-// User-facing message for planned formats.
-std::string plannedMessage(Container container);
-
 } // namespace dedrm

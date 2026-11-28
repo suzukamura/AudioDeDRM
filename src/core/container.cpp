@@ -80,22 +80,4 @@ const char *containerName(Container container) noexcept
     return "Unknown";
 }
 
-bool isPlanned(Container container) noexcept
-{
-    return container == Container::Ncm || container == Container::Qmc;
-}
-
-std::string plannedMessage(Container container)
-{
-    switch (container) {
-    case Container::Ncm:
-        return "已识别为网易云 NCM，解密功能尚未实现（已预留格式入口）";
-    case Container::Qmc:
-        return "已识别为 QQ 音乐 QMC，解密功能尚未实现（已预留格式入口）";
-    default:
-        break;
-    }
-    return {};
-}
-
 } // namespace dedrm

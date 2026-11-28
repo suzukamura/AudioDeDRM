@@ -7,16 +7,13 @@ class QDir;
 
 namespace util {
 
-// Returns true when the file name looks like a Kugou container, including the
-// double-extension form used by newer clients (song.kgm.mp3, song.kgm.flac,
-// song.kpm.flac, ...).  The actual container is still validated by magic bytes.
-bool hasKugouSuffix(const QString &fileName);
+// Returns true when the file name looks like a supported container, including
+// double-extension KGM names (song.kgm.mp3) and NCM/QMC extensions.
+bool hasSupportedSuffix(const QString &fileName);
 
-// Builds the output base name for a decrypted file: removes the Kugou
-// container extension and appends "-dedrm".
-//   song.kgm        -> song-dedrm
-//   song.kgm.mp3    -> song-dedrm
-//   song.kgm.flac   -> song-dedrm
+// Builds the output base name for a decrypted file: removes the container
+// extension and appends "-dedrm".
+//   song.kgm / song.kgm.mp3 / song.ncm / song.mflac -> song-dedrm
 QString decryptedBaseName(const QString &fileName);
 
 // Returns a non-existing path inside `dir` for the decoded audio.  When

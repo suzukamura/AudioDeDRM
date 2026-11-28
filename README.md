@@ -15,7 +15,7 @@
 
 音频解密整合工具 | Audio decryption toolkit
 
-酷狗音乐 KGM / KGMA / VPR 加密音频解锁工具，使用 Qt 6 构建。
+酷狗 KGM / KGMA / VPR、网易云 NCM、QQ 音乐 QMC 音频解锁工具，使用 Qt 6 构建。
 
 ## 目录
 
@@ -57,9 +57,10 @@ Windows：解压 `windows/dist/AudioDeDRM-*-win64.zip`，双击 `audiodedrm.exe`
 
 本项目以 **GNU GPL v3.0 或更高版本** 发布，全文见 [LICENSE](LICENSE)。
 
-- KGM 解密算法与掩码表来自 [unlock-music](https://gitee.com/ix64/unlock-music)，MIT License，Copyright © 2019-2021 MengYX；
+- KGM/NCM/QMC 解密算法、常量表与掩码数据来自 [unlock-music](https://gitee.com/ix64/unlock-music)，MIT License，Copyright © 2019-2021 MengYX；
 - Qt 6 以 LGPL-3.0 / GPL-3.0 动态链接；
-- README 中的 Pride Nyancat GIF 来自 mia1024/pride-nyancat，BSD-3-Clause 风格许可，见 [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)。
+- README 中的 Pride Nyancat GIF 来自 mia1024/pride-nyancat，BSD-3-Clause 风格许可，见 [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)；
+- NCM 密钥解密使用 tiny-AES-c（Unlicense / public domain）。
 
 完整第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

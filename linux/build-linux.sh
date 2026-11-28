@@ -19,6 +19,7 @@ if [ -z "$CMAKE_BIN" ] && [ -x "$SYS/usr/bin/cmake" ]; then
     export LD_LIBRARY_PATH="$SYS/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     _gcc_dir="$(find "$SYS/usr/libexec/gcc/x86_64-redhat-linux" -mindepth 1 -maxdepth 1 -type d -print -quit)"
     EXTRA=(-DCMAKE_PREFIX_PATH="$SYS/usr;$SYS/usr/lib64/cmake"
+           -DCMAKE_C_COMPILER=/usr/bin/gcc
            -DCMAKE_CXX_COMPILER="$SYS/usr/bin/g++"
            -DCMAKE_CXX_FLAGS="-B${_gcc_dir}/")
 fi

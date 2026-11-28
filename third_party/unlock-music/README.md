@@ -17,8 +17,13 @@
 
 | 上游文件 | 本项目位置 | 说明 |
 | --- | --- | --- |
-| `src/decrypt/kgm.ts` | `src/core/kgmdecryptor.cpp`、`src/core/kgmtables.h` | 算法与常量表，已用 C++ 重写 |
+| `src/decrypt/kgm.ts` | `src/core/kgmdecryptor.cpp`、`src/core/kgmtables.h` | KGM/VPR 算法与常量表，已用 C++ 重写 |
 | `public/static/kgm.mask` | `resources/kgm.mask` | 4 MiB 掩码表，原样使用 |
+| `src/decrypt/ncm.ts` | `src/core/ncm/ncmdecryptor.cpp` | NCM 算法，已用 C++ 重写 |
+| `src/decrypt/qmc.ts`、`qmc_cipher.ts`、`qmc_key.ts` | `src/core/qmc/qmcdecryptor.cpp` | QMC v1/v2 算法，已用 C++ 重写 |
+| `src/decrypt/qmc_cipher.ts` | `src/core/qmc/qmc_tables.h` | QMC 静态密码表 |
+| `src/utils/tea.ts` | `src/core/qmc/qmcdecryptor.cpp` | 腾讯 TEA 派生密钥逻辑 |
+| `testdata/mflac*`、`mgg_*` | `tests/fixtures/qmc/` | map/RC4 测试向量 |
 
 掩码文件校验：
 
@@ -29,10 +34,12 @@ size    4194304 bytes
 
 ## 修改说明
 
-- 解密逻辑由 TypeScript 移植为 C++20，保持字节级一致的算法语义；
+- 解密逻辑由 TypeScript 移植为 C++20，覆盖 KGM/VPR、NCM、QMC v1/v2，保持字节级一致的算法语义；
 - 增加了文件头长度校验、64 MiB 负载上限检查、格式嗅探、分块进度回调与取消；
 - 常量表由脚本从上游 `kgm.ts` 解析生成（`src/core/kgmtables.h` 头部有标注）；
-- 掩码表以 Qt 资源形式内嵌，未做修改。
+- 掩码表以 Qt 资源形式内嵌，未做修改；
+- QMC 静态表由脚本从 `qmc_cipher.ts` 解析生成；
+- 测试向量取自上游 `testdata/`，仅用于算法回归，不含音乐。
 
 ## 许可证文本
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/container.h"
 #include "core/kgmdecryptor.h"
+#include "core/ncm/ncmdecryptor.h"
+#include "core/qmc/qmcdecryptor.h"
 #include "core/kgmtables.h"
 #include "maskloader.h"
 #include "pathutils.h"
@@ -34,6 +36,16 @@ int g_failures = 0;
 std::uint8_t fold(std::uint8_t value)
 {
     return static_cast<std::uint8_t>(value ^ ((value & 0x0F) << 4));
+}
+
+std::vector<std::uint8_t> readFixture(const char *relativePath)
+{
+    QFile file(QString::fromUtf8(TEST_DATA_DIR) + QLatin1Char('/')
+               + QString::fromLatin1(relativePath));
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray bytes = file.readAll();
+    return std::vector<std::uint8_t>(bytes.begin(), bytes.end());
 }
 
 std::vector<std::uint8_t> pattern(std::size_t size, std::uint8_t seed)
@@ -221,12 +233,18 @@ int main(int argc, char **argv)
     CHECK(util::decryptedBaseName(QStringLiteral("song.kgma")) == QStringLiteral("song-dedrm"));
     CHECK(util::decryptedBaseName(QStringLiteral("song.vpr")) == QStringLiteral("song-dedrm"));
     CHECK(util::decryptedBaseName(QStringLiteral("song.flac")) == QStringLiteral("song-dedrm"));
+    CHECK(util::decryptedBaseName(QStringLiteral("song.ncm")) == QStringLiteral("song-dedrm"));
+    CHECK(util::decryptedBaseName(QStringLiteral("song.mflac")) == QStringLiteral("song-dedrm"));
+    CHECK(util::decryptedBaseName(QStringLiteral("song.qmc0")) == QStringLiteral("song-dedrm"));
 
-    CHECK(util::hasKugouSuffix(QStringLiteral("song.kgm")));
-    CHECK(util::hasKugouSuffix(QStringLiteral("song.kgm.mp3")));
-    CHECK(util::hasKugouSuffix(QStringLiteral("SONG.KGM.FLAC")));
-    CHECK(util::hasKugouSuffix(QStringLiteral("song.kpm.flac")));
-    CHECK(!util::hasKugouSuffix(QStringLiteral("song.mp3")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.kgm")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.kgm.mp3")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("SONG.KGM.FLAC")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.kpm.flac")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.ncm")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.mflac")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.qmcflac")));
+    CHECK(!util::hasSupportedSuffix(QStringLiteral("song.mp3")));
 
     QTemporaryDir temporaryDir;
     CHECK(temporaryDir.isValid());
@@ -246,7 +264,7 @@ int main(int argc, char **argv)
               == dir.filePath(QStringLiteral("other-dedrm.flac")));
     }
 
-    // 13. Container detection for the planned NCM/QMC formats.
+    // 13. Container detection for NCM/QMC.
     const std::array<std::uint8_t, 8> ncmMagic{0x43, 0x54, 0x45, 0x4E,
                                                0x46, 0x44, 0x41, 0x4D};
     const std::vector<std::uint8_t> ncmImage(ncmMagic.begin(), ncmMagic.end());
@@ -259,11 +277,78 @@ int main(int argc, char **argv)
           == dedrm::Container::Qmc);
     CHECK(dedrm::detectContainer(std::vector<std::uint8_t>{}, "song.mp3")
           == dedrm::Container::Unknown);
-    CHECK(dedrm::isPlanned(dedrm::Container::Ncm));
-    CHECK(dedrm::isPlanned(dedrm::Container::Qmc));
-    CHECK(!dedrm::isPlanned(dedrm::Container::Kgm));
-    CHECK(dedrm::plannedMessage(dedrm::Container::Ncm).find("尚未实现")
-          != std::string::npos);
+    // 14. NCM end-to-end with a synthetic sample.
+    const auto ncmSample = readFixture("ncm/sample.ncm");
+    const auto ncmExpected = readFixture("ncm/sample.mp3");
+    CHECK(!ncmSample.empty());
+    CHECK(!ncmExpected.empty());
+    const dedrm::NcmDecryptor ncmDecryptor;
+    const kgm::Result ncmResult = ncmDecryptor.decrypt(ncmSample);
+    CHECK(ncmResult.status == kgm::Status::Ok);
+    CHECK(ncmResult.format == kgm::Format::Mp3);
+    CHECK(ncmResult.audio == ncmExpected);
+
+    // 15. QMC key derivation/cipher against unlock-music vectors.
+    for (const char *base : {"mflac_map", "mflac0_rc4"}) {
+        const std::string prefix = std::string("qmc/") + base;
+        const auto rawKey = readFixture((prefix + "_key_raw.bin").c_str());
+        const auto expectedKey = readFixture((prefix + "_key.bin").c_str());
+        const auto cipherData = readFixture((prefix + "_raw.bin").c_str());
+        const auto expectedData = readFixture((prefix + "_target.bin").c_str());
+        CHECK(!rawKey.empty());
+        CHECK(!expectedKey.empty());
+        CHECK(!cipherData.empty());
+        CHECK(!expectedData.empty());
+
+        bool ok = true;
+        try {
+            CHECK(dedrm::qmc::deriveKey(rawKey) == expectedKey);
+            std::vector<std::uint8_t> data = cipherData;
+            dedrm::qmc::decryptData(rawKey, data);
+            CHECK(data == expectedData);
+        } catch (const std::exception &) {
+            ok = false;
+        }
+        CHECK(ok);
+    }
+
+    // 16. QMC QTag container round-trip (map and RC4 keys).
+    for (const char *fileName : {"qmc/mflac_map_key_raw.bin", "qmc/mflac0_rc4_key_raw.bin"}) {
+        const auto rawKey = readFixture(fileName);
+        CHECK(!rawKey.empty());
+        std::vector<std::uint8_t> audio = {'I', 'D', '3', 4, 0, 0, 0, 0, 0, 0};
+        const auto body = pattern(4096, 0x42);
+        audio.insert(audio.end(), body.begin(), body.end());
+
+        std::vector<std::uint8_t> encrypted = audio;
+        bool ok = true;
+        try {
+            dedrm::qmc::decryptData(rawKey, encrypted);
+        } catch (const std::exception &) {
+            ok = false;
+        }
+        CHECK(ok);
+
+        std::vector<std::uint8_t> container = encrypted;
+        container.insert(container.end(), rawKey.begin(), rawKey.end());
+        container.push_back(static_cast<std::uint8_t>(','));
+        container.push_back('1');
+        container.push_back('2');
+        container.push_back('3');
+        const std::uint32_t keySize =
+            static_cast<std::uint32_t>(rawKey.size() + 1 + 3);
+        container.push_back(static_cast<std::uint8_t>(keySize >> 24));
+        container.push_back(static_cast<std::uint8_t>(keySize >> 16));
+        container.push_back(static_cast<std::uint8_t>(keySize >> 8));
+        container.push_back(static_cast<std::uint8_t>(keySize));
+        container.insert(container.end(), {'Q', 'T', 'a', 'g'});
+
+        const dedrm::QmcDecryptor qmcDecryptor;
+        const kgm::Result qmcResult = qmcDecryptor.decrypt(container);
+        CHECK(qmcResult.status == kgm::Status::Ok);
+        CHECK(qmcResult.format == kgm::Format::Mp3);
+        CHECK(qmcResult.audio == audio);
+    }
 
     std::printf("%s (%d failure(s))\n", g_failures == 0 ? "PASSED" : "FAILED", g_failures);
     return g_failures == 0 ? 0 : 1;

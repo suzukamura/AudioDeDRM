@@ -3,6 +3,8 @@
 
 #include "core/container.h"
 #include "core/kgmdecryptor.h"
+#include "core/ncm/ncmdecryptor.h"
+#include "core/qmc/qmcdecryptor.h"
 #include "maskloader.h"
 #include "pathutils.h"
 
@@ -126,9 +128,21 @@ int runCli(const QStringList &arguments)
             continue;
         }
 
-        if (static_cast<std::uint64_t>(file.size()) > mask->maxAudioBytes() + 1024 * 1024) {
+        const QByteArray head = file.peek(16);
+        const auto *headRaw = reinterpret_cast<const std::uint8_t *>(head.constData());
+        const std::span<const std::uint8_t> headSpan(headRaw, static_cast<std::size_t>(head.size()));
+        const dedrm::Container container =
+            dedrm::detectContainer(headSpan, info.fileName().toStdString());
+        if (container == dedrm::Container::Unknown) {
             ++failureCount;
-            err << "FAIL " << path << "：文件过大，超出 64 MiB 解码上限\n";
+            err << "FAIL " << path
+                << "：不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC）\n";
+            continue;
+        }
+        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
+            && static_cast<std::uint64_t>(file.size()) > mask->maxAudioBytes() + 1024 * 1024) {
+            ++failureCount;
+            err << "FAIL " << path << "：KGM 文件过大，超出 64 MiB 解码上限\n";
             continue;
         }
 
@@ -137,22 +151,27 @@ int runCli(const QStringList &arguments)
 
         const auto *raw = reinterpret_cast<const std::uint8_t *>(data.constData());
         const std::span<const std::uint8_t> input(raw, static_cast<std::size_t>(data.size()));
-        const dedrm::Container container =
-            dedrm::detectContainer(input, info.fileName().toStdString());
-        if (dedrm::isPlanned(container)) {
-            ++failureCount;
-            err << "FAIL " << path << "：" << QString::fromStdString(dedrm::plannedMessage(container))
-                << "\n";
-            continue;
+        kgm::Result result;
+        switch (container) {
+        case dedrm::Container::Kgm:
+        case dedrm::Container::Vpr: {
+            const kgm::Decryptor decryptor(mask);
+            result = decryptor.decrypt(input);
+            break;
         }
-        if (container != dedrm::Container::Kgm && container != dedrm::Container::Vpr) {
-            ++failureCount;
-            err << "FAIL " << path
-                << "：不支持的文件格式（当前支持 KGM / KGMA / VPR；NCM/QMC 计划中）\n";
-            continue;
+        case dedrm::Container::Ncm: {
+            const dedrm::NcmDecryptor decryptor;
+            result = decryptor.decrypt(input);
+            break;
         }
-        const kgm::Decryptor decryptor(mask);
-        const kgm::Result result = decryptor.decrypt(input);
+        case dedrm::Container::Qmc: {
+            const dedrm::QmcDecryptor decryptor;
+            result = decryptor.decrypt(input);
+            break;
+        }
+        case dedrm::Container::Unknown:
+            break;
+        }
 
         if (result.status != kgm::Status::Ok) {
             ++failureCount;

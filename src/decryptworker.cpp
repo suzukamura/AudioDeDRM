@@ -3,6 +3,8 @@
 
 #include "core/container.h"
 #include "core/kgmdecryptor.h"
+#include "core/ncm/ncmdecryptor.h"
+#include "core/qmc/qmcdecryptor.h"
 #include "pathutils.h"
 
 #include <QDir>
@@ -44,45 +46,59 @@ void DecryptWorker::run(const QStringList &files, const QString &outputDir, bool
             continue;
         }
 
-        if (static_cast<std::uint64_t>(file.size()) > maxAudio + 1024 * 1024) {
-            ++failureCount;
-            emit fileFinished(index, false, tr("文件过大，超出 64 MiB 解码上限"), QString());
-            continue;
-        }
-
         const QByteArray head = file.peek(16);
         const auto *headRaw = reinterpret_cast<const std::uint8_t *>(head.constData());
         const std::span<const std::uint8_t> headSpan(headRaw, static_cast<std::size_t>(head.size()));
         const dedrm::Container container =
             dedrm::detectContainer(headSpan, info.fileName().toStdString());
-        if (dedrm::isPlanned(container)) {
+        if (container == dedrm::Container::Unknown) {
             ++failureCount;
             emit fileFinished(index, false,
-                              QString::fromStdString(dedrm::plannedMessage(container)), QString());
+                              tr("不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC）"),
+                              QString());
             continue;
         }
-        if (container != dedrm::Container::Kgm && container != dedrm::Container::Vpr) {
+        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
+            && static_cast<std::uint64_t>(file.size()) > maxAudio + 1024 * 1024) {
             ++failureCount;
-            emit fileFinished(index, false,
-                              tr("不支持的文件格式（当前支持 KGM / KGMA / VPR；NCM/QMC 计划中）"),
-                              QString());
+            emit fileFinished(index, false, tr("KGM 文件过大，超出 64 MiB 解码上限"), QString());
             continue;
         }
 
         const QByteArray data = file.readAll();
         file.close();
 
-        const kgm::Decryptor decryptor(m_mask);
         const auto *raw = reinterpret_cast<const std::uint8_t *>(data.constData());
-        const kgm::Result result = decryptor.decrypt(
-            std::span<const std::uint8_t>(raw, static_cast<std::size_t>(data.size())),
-            [this, index](std::uint64_t done, std::uint64_t total) {
-                if (total == 0)
-                    return;
-                const int percent = static_cast<int>((done * 100) / total);
-                emit fileProgress(index, percent);
-            },
-            [this] { return m_cancel.load(std::memory_order_relaxed); });
+        const std::span<const std::uint8_t> input(raw, static_cast<std::size_t>(data.size()));
+        const auto progressFn = [this, index](std::uint64_t done, std::uint64_t total) {
+            if (total == 0)
+                return;
+            const int percent = static_cast<int>((done * 100) / total);
+            emit fileProgress(index, percent);
+        };
+        const auto cancelFn = [this] { return m_cancel.load(std::memory_order_relaxed); };
+
+        kgm::Result result;
+        switch (container) {
+        case dedrm::Container::Kgm:
+        case dedrm::Container::Vpr: {
+            const kgm::Decryptor decryptor(m_mask);
+            result = decryptor.decrypt(input, progressFn, cancelFn);
+            break;
+        }
+        case dedrm::Container::Ncm: {
+            const dedrm::NcmDecryptor decryptor;
+            result = decryptor.decrypt(input, progressFn, cancelFn);
+            break;
+        }
+        case dedrm::Container::Qmc: {
+            const dedrm::QmcDecryptor decryptor;
+            result = decryptor.decrypt(input, progressFn, cancelFn);
+            break;
+        }
+        case dedrm::Container::Unknown:
+            break;
+        }
 
         if (result.status == kgm::Status::Cancelled) {
             emit fileFinished(index, false, tr("已取消"), QString());

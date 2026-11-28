@@ -73,7 +73,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     loadSettings();
     updateStartEnabled();
 
-    m_status->setText(tr("就绪 · 将 .kgm / .kgma / .vpr 文件拖入窗口，或点击“添加文件”"));
+    m_status->setText(tr("就绪 · 将 KGM / NCM / QMC 文件拖入窗口，或点击“添加文件”"));
 }
 
 MainWindow::~MainWindow()
@@ -99,7 +99,7 @@ void MainWindow::createActions()
     m_addFolderAction = new QAction(style()->standardIcon(QStyle::SP_DirOpenIcon),
                                     tr("添加文件夹"), this);
     m_addFolderAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+O")));
-    m_addFolderAction->setStatusTip(tr("递归扫描文件夹中的 .kgm / .kgma / .vpr 文件"));
+    m_addFolderAction->setStatusTip(tr("递归扫描文件夹中的 KGM / NCM / QMC 文件"));
 
     m_removeSelectedAction = new QAction(style()->standardIcon(QStyle::SP_TrashIcon),
                                          tr("移除选中"), this);
@@ -290,7 +290,9 @@ void MainWindow::addFiles()
         return;
 
     const QString patterns = QStringLiteral(
-        "*.kgm *.kgma *.vpr *.kpm *.kgm.* *.kgma.* *.vpr.* *.kpm.*");
+        "*.kgm *.kgma *.vpr *.kpm *.kgm.* *.kgma.* *.vpr.* *.kpm.* "
+        "*.ncm *.qmc0 *.qmc2 *.qmc3 *.qmcflac *.qmcogg *.tkm "
+        "*.mflac *.mflac0 *.mgg *.mgg0 *.mgg1 *.mggl *.bkcmp3 *.bkcflac *.bkcogg");
     const QStringList files = QFileDialog::getOpenFileNames(
         this, tr("选择加密音频"), QString(),
         tr("酷狗加密音频 (%1);;所有文件 (*)").arg(patterns));
@@ -322,7 +324,7 @@ void MainWindow::addPaths(const QStringList &paths)
                                   QDirIterator::Subdirectories);
             while (iterator.hasNext()) {
                 const QString filePath = iterator.next();
-                if (util::hasKugouSuffix(QFileInfo(filePath).fileName()))
+                if (util::hasSupportedSuffix(QFileInfo(filePath).fileName()))
                     found << filePath;
             }
             std::sort(found.begin(), found.end(), [](const QString &a, const QString &b) {

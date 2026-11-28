@@ -11,17 +11,20 @@ namespace {
 const QStringList &containerTokens()
 {
     static const QStringList tokens = {
-        QStringLiteral("kgm"),
-        QStringLiteral("kgma"),
-        QStringLiteral("vpr"),
-        QStringLiteral("kpm"),
+        QStringLiteral("kgm"),    QStringLiteral("kgma"),   QStringLiteral("vpr"),
+        QStringLiteral("kpm"),    QStringLiteral("ncm"),    QStringLiteral("qmc"),
+        QStringLiteral("qmc0"),   QStringLiteral("qmc2"),   QStringLiteral("qmc3"),
+        QStringLiteral("qmcflac"),QStringLiteral("qmcogg"), QStringLiteral("tkm"),
+        QStringLiteral("mflac"),  QStringLiteral("mflac0"), QStringLiteral("mgg"),
+        QStringLiteral("mgg0"),   QStringLiteral("mgg1"),   QStringLiteral("mggl"),
+        QStringLiteral("bkcmp3"), QStringLiteral("bkcflac"),QStringLiteral("bkcogg"),
     };
     return tokens;
 }
 
 } // namespace
 
-bool hasKugouSuffix(const QString &fileName)
+bool hasSupportedSuffix(const QString &fileName)
 {
     const QString lower = fileName.toLower();
     for (const QString &token : containerTokens()) {
