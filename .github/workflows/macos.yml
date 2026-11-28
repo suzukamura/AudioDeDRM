@@ -1,0 +1,68 @@
+name: macOS build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'packaging/macos/**'
+      - 'resources/**'
+      - 'third_party/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    runs-on: macos-14
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+
+      - name: Build and test
+        run: |
+          cmake -S . -B macos/build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+          cmake --build macos/build --parallel
+          ctest --test-dir macos/build --output-on-failure
+
+      - name: Package app and dmg
+        run: |
+          export PATH="$QT_ROOT_DIR/bin:$PATH"
+          APP="macos/build/AudioDeDRM.app"
+          file "$APP/Contents/MacOS/AudioDeDRM"
+          otool -L "$APP/Contents/MacOS/AudioDeDRM" | head -20
+          macdeployqt "$APP" -always-overwrite -dmg
+          xattr -cr "$APP" || true
+          codesign --force --deep --sign - "$APP"
+          mkdir -p macos/dist
+          ditto -c -k --keepParent "$APP" "macos/dist/AudioDeDRM-0.3.0-macos-$(uname -m).zip"
+          if [ -f "macos/build/AudioDeDRM.dmg" ]; then
+            mv "macos/build/AudioDeDRM.dmg" "macos/dist/AudioDeDRM-0.3.0-macos-$(uname -m).dmg"
+          fi
+          ls -lh macos/dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioDeDRM-macos-${{ runner.arch }}
+          path: macos/dist/*
+          if-no-files-found: error

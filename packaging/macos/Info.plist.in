@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>音频解锁工具</string>
+    <key>CFBundleDisplayName</key>
+    <string>音频解锁工具</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.audiodedrm.audiodedrm</string>
+    <key>CFBundleVersion</key>
+    <string>0.3.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.3.0</string>
+    <key>CFBundleExecutable</key>
+    <string>AudioDeDRM</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleIconFile</key>
+    <string>audiodedrm.icns</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 AudioDeDRM contributors. GPL-3.0-or-later.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Encrypted audio</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>kgm</string>
+                <string>kgma</string>
+                <string>vpr</string>
+                <string>ncm</string>
+                <string>qmc0</string>
+                <string>qmc2</string>
+                <string>qmc3</string>
+                <string>qmcflac</string>
+                <string>qmcogg</string>
+                <string>tkm</string>
+                <string>mflac</string>
+                <string>mflac0</string>
+                <string>mgg</string>
+                <string>mgg0</string>
+                <string>mgg1</string>
+                <string>mggl</string>
+                <string>bkcmp3</string>
+                <string>bkcflac</string>
+                <string>bkcogg</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

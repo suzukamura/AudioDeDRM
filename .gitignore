@@ -16,3 +16,6 @@ windows/host-qt/
 windows/test/
 linux/build/
 linux/dist/
+
+macos/build/
+macos/dist/

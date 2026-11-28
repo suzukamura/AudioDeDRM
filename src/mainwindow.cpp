@@ -60,7 +60,7 @@
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
-    setWindowTitle(tr("AudioDeDRM · 酷狗 KGM 音频解锁"));
+    setWindowTitle(tr("音频解锁工具"));
     setWindowIcon(makeAppIcon());
     setAcceptDrops(true);
     setMinimumSize(780, 500);
@@ -94,7 +94,7 @@ void MainWindow::createActions()
     m_addFilesAction = new QAction(style()->standardIcon(QStyle::SP_DialogOpenButton),
                                    tr("添加文件"), this);
     m_addFilesAction->setShortcut(QKeySequence::Open);
-    m_addFilesAction->setStatusTip(tr("选择要解锁的 KGM / KGMA / VPR 文件"));
+    m_addFilesAction->setStatusTip(tr("选择要解锁的音频文件"));
 
     m_addFolderAction = new QAction(style()->standardIcon(QStyle::SP_DirOpenIcon),
                                     tr("添加文件夹"), this);
@@ -110,9 +110,12 @@ void MainWindow::createActions()
     m_clearAction = new QAction(tr("清空列表"), this);
     m_quitAction = new QAction(tr("退出"), this);
     m_quitAction->setShortcut(QKeySequence::Quit);
-    m_aboutAction = new QAction(tr("关于 AudioDeDRM"), this);
+    m_quitAction->setMenuRole(QAction::QuitRole);
+    m_aboutAction = new QAction(tr("关于音频解锁工具"), this);
+    m_aboutAction->setMenuRole(QAction::AboutRole);
     m_licenseAction = new QAction(tr("许可证与第三方声明"), this);
     m_aboutQtAction = new QAction(tr("关于 Qt"), this);
+    m_aboutQtAction->setMenuRole(QAction::AboutQtRole);
 
     connect(m_addFilesAction, &QAction::triggered, this, &MainWindow::addFiles);
     connect(m_addFolderAction, &QAction::triggered, this, &MainWindow::addFolder);
@@ -761,7 +764,7 @@ void MainWindow::showLicenses()
 void MainWindow::showAbout()
 {
     QDialog dialog(this);
-    dialog.setWindowTitle(tr("关于 AudioDeDRM"));
+    dialog.setWindowTitle(tr("关于音频解锁工具"));
     dialog.setWindowIcon(makeAppIcon());
     dialog.setMinimumWidth(560);
 
@@ -778,7 +781,7 @@ void MainWindow::showAbout()
 
     auto *titleBox = new QVBoxLayout;
     titleBox->setSpacing(2);
-    auto *title = new QLabel(QStringLiteral("AudioDeDRM"), &dialog);
+    auto *title = new QLabel(tr("音频解锁工具"), &dialog);
     QFont titleFont = title->font();
     titleFont.setPointSize(titleFont.pointSize() + 9);
     titleFont.setBold(true);

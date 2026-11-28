@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "appicon.h"
+#include "application.h"
 #include "cli.h"
 #include "mainwindow.h"
 
 #include <QApplication>
+#include <QDialog>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -36,8 +38,8 @@ int main(int argc, char *argv[])
         return runCli(arguments);
     }
 
-    QApplication app(argc, argv);
-    QApplication::setApplicationDisplayName(QStringLiteral("AudioDeDRM"));
+    Application app(argc, argv);
+    QApplication::setApplicationDisplayName(QStringLiteral("音频解锁工具"));
     // Do not call setDesktopFileName(): without an installed .desktop file Qt's
     // portal registration fails with "App info not found for 'audiodedrm'".
     // The desktop file installed by CMake / install.sh provides app identity.
@@ -64,14 +66,30 @@ int main(int argc, char *argv[])
     }
 
     MainWindow window;
+    app.setFileOpenHandler([&window](const QStringList &files) {
+        window.addPaths(files);
+        window.show();
+        window.raise();
+        window.activateWindow();
+    });
     if (!initialFiles.isEmpty())
         window.addPaths(initialFiles);
+    app.flushPendingFiles();
     window.show();
 
     if (smokeAbout) {
         QTimer::singleShot(300, &window, [&window, screenshotPath] {
             QTimer::singleShot(600, [screenshotPath] {
-                if (QWidget *modal = QApplication::activeModalWidget()) {
+                QWidget *modal = QApplication::activeModalWidget();
+                if (!modal) {
+                    for (QWidget *candidate : QApplication::topLevelWidgets()) {
+                        if (candidate->isVisible() && qobject_cast<QDialog *>(candidate)) {
+                            modal = candidate;
+                            break;
+                        }
+                    }
+                }
+                if (modal) {
                     if (!screenshotPath.isEmpty()) {
                         const bool saved = modal->grab().save(screenshotPath);
                         std::fprintf(stderr, "about screenshot %s: %s\n",

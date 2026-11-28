@@ -13,16 +13,17 @@
 
 <p align="center"><sub>Pride nyancats from <a href="https://github.com/mia1024/pride-nyancat">mia1024/pride-nyancat</a></sub></p>
 
-音频解密整合工具 | Audio decryption toolkit
+音频解锁工具 | Audio unlock tool
 
-酷狗 KGM / KGMA / VPR、网易云 NCM、QQ 音乐 QMC 音频解锁工具，使用 Qt 6 构建。
+音频解锁工具，使用 Qt 6 构建。
 
 ## 目录
 
+- [macos/](macos/)：macOS 构建与应用包（`build-macos.sh`）
 - [linux/](linux/)：Linux 构建、安装与发布（`install.sh`、便携目录、tar.gz）
 - [windows/](windows/)：Windows 交叉编译/原生构建与便携 zip
 - `src/`、`resources/`、`CMakeLists.txt`：共用的源码与资源
-- [docs/FORMATS.md](docs/FORMATS.md)：格式支持状态与 NCM/QMC 接入计划
+- [docs/FORMATS.md](docs/FORMATS.md)：格式支持状态与实现说明
 
 Linux 与 Windows 的构建、安装和发布物互不混放；平台专属文件只存在于各自目录。
 
@@ -33,10 +34,12 @@ Linux 与 Windows 的构建、安装和发布物互不混放；平台专属文�
 ```bash
 ./linux/build-linux.sh
 ./windows/build-windows.sh
+./macos/build-macos.sh        # 需在 macOS 上运行，依赖 Xcode CLT 与 Qt 6
 ```
 
-Linux/Windows 的详细依赖、原生 MSVC/MSYS2 构建说明见
-[linux/README.md](linux/README.md) 与 [windows/README.md](windows/README.md)。
+Linux/Windows/macOS 的详细依赖、原生 MSVC/MSYS2 与 Xcode 构建说明见
+[linux/README.md](linux/README.md)、[windows/README.md](windows/README.md) 与
+[macos/README.md](macos/README.md)。
 
 ## 安装
 
@@ -50,6 +53,8 @@ sudo ./linux/install.sh --system    # 安装到 /usr/local
 ```
 
 Windows：解压 `windows/dist/AudioDeDRM-*-win64.zip`，双击 `audiodedrm.exe`。
+
+macOS：运行 `./macos/build-macos.sh`，打开 `macos/dist/AudioDeDRM.app`。
 
 安装后运行 `audiodedrm`（图形界面）或 `audiodedrm --cli 文件...`。
 

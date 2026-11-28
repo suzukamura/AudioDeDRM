@@ -11,10 +11,16 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC OFF)
 
+if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+endif()
+
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets)
 
 qt_add_executable(audiodedrm
     src/main.cpp
+    src/application.cpp
+    src/application.h
     src/mainwindow.cpp
     src/mainwindow.h
     src/decryptworker.cpp
@@ -64,6 +70,23 @@ if(WIN32)
     set_target_properties(audiodedrm PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
+if(APPLE)
+    target_sources(audiodedrm PRIVATE packaging/macos/audiodedrm.icns)
+    set_source_files_properties(packaging/macos/audiodedrm.icns PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources"
+    )
+    set_target_properties(audiodedrm PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist.in"
+        MACOSX_BUNDLE_ICON_FILE "audiodedrm.icns"
+        MACOSX_BUNDLE_BUNDLE_NAME "音频解锁工具"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "local.audiodedrm.audiodedrm"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        OUTPUT_NAME "AudioDeDRM"
+    )
+endif()
+
 # Optional: org.freedesktop.FileManager1 integration for "show in file manager".
 if(UNIX AND NOT APPLE)
     find_package(Qt6 6.4 QUIET COMPONENTS DBus)
@@ -81,14 +104,16 @@ install(TARGETS audiodedrm
 install(FILES LICENSE README.md THIRD_PARTY_NOTICES.md
     DESTINATION ${CMAKE_INSTALL_DOCDIR}
 )
-install(FILES linux/packaging/audiodedrm.desktop
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
-)
-foreach(icon_size 16 24 32 48 64 72 96 128 256)
-    install(FILES resources/icons/audiodedrm-${icon_size}.png
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${icon_size}x${icon_size}/apps
+if(UNIX AND NOT APPLE)
+    install(FILES linux/packaging/audiodedrm.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
     )
-endforeach()
+    foreach(icon_size 16 24 32 48 64 72 96 128 256)
+        install(FILES resources/icons/audiodedrm-${icon_size}.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${icon_size}x${icon_size}/apps
+        )
+    endforeach()
+endif()
 
 option(AUDIODEDRM_BUILD_TESTS "Build the KGM unit tests" ON)
 if(AUDIODEDRM_BUILD_TESTS)

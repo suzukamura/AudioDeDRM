@@ -13,7 +13,7 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "AudioDeDRM - Kugou KGM audio unlocker"
+            VALUE "FileDescription", "Audio unlock tool"
             VALUE "FileVersion", "0.3.0"
             VALUE "InternalName", "audiodedrm"
             VALUE "OriginalFilename", "audiodedrm.exe"
