@@ -51,14 +51,14 @@ jobs:
           APP="macos/build/AudioDeDRM.app"
           file "$APP/Contents/MacOS/AudioDeDRM"
           otool -L "$APP/Contents/MacOS/AudioDeDRM" | head -20
-          macdeployqt "$APP" -always-overwrite -dmg
+          macdeployqt "$APP" -always-overwrite
           xattr -cr "$APP" || true
           codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
           mkdir -p macos/dist
           ditto -c -k --keepParent "$APP" "macos/dist/AudioDeDRM-0.3.0-macos-universal.zip"
-          if [ -f "macos/build/AudioDeDRM.dmg" ]; then
-            mv "macos/build/AudioDeDRM.dmg" "macos/dist/AudioDeDRM-0.3.0-macos-universal.dmg"
-          fi
+          hdiutil create -volname "AudioDeDRM" -srcfolder "$APP" \
+            -ov -format UDZO "macos/dist/AudioDeDRM-0.3.0-macos-universal.dmg"
           ls -lh macos/dist
 
       - name: Upload artifacts
