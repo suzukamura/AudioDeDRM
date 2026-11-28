@@ -19,3 +19,5 @@ linux/dist/
 
 macos/build/
 macos/dist/
+
+__pycache__/
