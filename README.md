@@ -54,7 +54,7 @@ sudo ./linux/install.sh --system    # 安装到 /usr/local
 
 Windows：解压 `windows/dist/AudioDeDRM-*-win64.zip`，双击 `audiodedrm.exe`。
 
-macOS：运行 `./macos/build-macos.sh`，打开 `macos/dist/AudioDeDRM.app`。
+macOS：从 [Releases](https://github.com/suzukamura/AudioDeDRM/releases) 下载 universal zip/dmg，或运行 `./macos/build-macos.sh` 后打开 `macos/dist/AudioDeDRM.app`。
 
 安装后运行 `audiodedrm`（图形界面）或 `audiodedrm --cli 文件...`。
 

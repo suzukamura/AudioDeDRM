@@ -2,6 +2,11 @@
 
 macOS 12+（Apple Silicon / Intel）原生应用包。使用 Qt 6 Widgets，无 QML 依赖。
 
+## 预构建
+
+[Releases](https://github.com/suzukamura/AudioDeDRM/releases) 提供 Universal
+（x86_64 + arm64）zip/dmg，可直接下载；也可以按下面的步骤本地构建。
+
 ## 本地构建
 
 需要：
