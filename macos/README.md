@@ -39,10 +39,6 @@ ctest --test-dir macos/build --output-on-failure
 "$(brew --prefix qt)/bin/macdeployqt" macos/build/AudioDeDRM.app -always-overwrite
 ```
 
-## 核显直通
-
-单 GPU 热切换实验配置见 [igpu-passthrough/](igpu-passthrough/README.md)。
-
 ## 使用
 
 - 双击 `AudioDeDRM.app`（也可把 `AudioDeDRM.app` 拖入 `/Applications`）；
