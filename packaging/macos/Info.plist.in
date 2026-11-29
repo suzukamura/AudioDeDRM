@@ -62,6 +62,7 @@
                 <string>bkcmp3</string>
                 <string>bkcflac</string>
                 <string>bkcogg</string>
+                <string>bin</string>
             </array>
         </dict>
     </array>

@@ -5,6 +5,7 @@
 #include "core/kgmdecryptor.h"
 #include "core/ncm/ncmdecryptor.h"
 #include "core/qmc/qmcdecryptor.h"
+#include "core/qishui/qishui.h"
 #include "pathutils.h"
 
 #include <QDir>
@@ -14,6 +15,27 @@
 #include <QSaveFile>
 
 #include <span>
+#include <string>
+
+namespace {
+
+QString qishuiKeyText(const QString &path, const QString &globalKey)
+{
+    const QString trimmed = globalKey.trimmed();
+    if (!trimmed.isEmpty())
+        return trimmed;
+    for (const QString &suffix : {QStringLiteral(".key"), QStringLiteral(".playauth")}) {
+        QFile keyFile(path + suffix);
+        if (!keyFile.open(QIODevice::ReadOnly | QIODevice::Text))
+            continue;
+        const QString text = QString::fromUtf8(keyFile.readAll()).trimmed();
+        if (!text.isEmpty())
+            return text;
+    }
+    return {};
+}
+
+} // namespace
 
 DecryptWorker::DecryptWorker(std::shared_ptr<const kgm::MaskTable> mask, QObject *parent)
     : QObject(parent), m_mask(std::move(mask))
@@ -21,7 +43,7 @@ DecryptWorker::DecryptWorker(std::shared_ptr<const kgm::MaskTable> mask, QObject
 }
 
 void DecryptWorker::run(const QStringList &files, const QString &outputDir, bool outputToSourceDir,
-                        bool overwrite)
+                        bool overwrite, const QString &qishuiKey)
 {
     QElapsedTimer timer;
     timer.start();
@@ -46,30 +68,27 @@ void DecryptWorker::run(const QStringList &files, const QString &outputDir, bool
             continue;
         }
 
-        const QByteArray head = file.peek(16);
-        const auto *headRaw = reinterpret_cast<const std::uint8_t *>(head.constData());
-        const std::span<const std::uint8_t> headSpan(headRaw, static_cast<std::size_t>(head.size()));
-        const dedrm::Container container =
-            dedrm::detectContainer(headSpan, info.fileName().toStdString());
-        if (container == dedrm::Container::Unknown) {
-            ++failureCount;
-            emit fileFinished(index, false,
-                              tr("不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC）"),
-                              QString());
-            continue;
-        }
-        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
-            && static_cast<std::uint64_t>(file.size()) > maxAudio + 1024 * 1024) {
-            ++failureCount;
-            emit fileFinished(index, false, tr("KGM 文件过大，超出 64 MiB 解码上限"), QString());
-            continue;
-        }
-
+        const qint64 fileSize = file.size();
         const QByteArray data = file.readAll();
         file.close();
 
         const auto *raw = reinterpret_cast<const std::uint8_t *>(data.constData());
         const std::span<const std::uint8_t> input(raw, static_cast<std::size_t>(data.size()));
+        const dedrm::Container container =
+            dedrm::detectContainer(input, info.fileName().toStdString());
+        if (container == dedrm::Container::Unknown) {
+            ++failureCount;
+            emit fileFinished(index, false,
+                              tr("不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC / 汽水）"),
+                              QString());
+            continue;
+        }
+        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
+            && static_cast<std::uint64_t>(fileSize) > maxAudio + 1024 * 1024) {
+            ++failureCount;
+            emit fileFinished(index, false, tr("KGM 文件过大，超出 64 MiB 解码上限"), QString());
+            continue;
+        }
         const auto progressFn = [this, index](std::uint64_t done, std::uint64_t total) {
             if (total == 0)
                 return;
@@ -94,6 +113,23 @@ void DecryptWorker::run(const QStringList &files, const QString &outputDir, bool
         case dedrm::Container::Qmc: {
             const dedrm::QmcDecryptor decryptor;
             result = decryptor.decrypt(input, progressFn, cancelFn);
+            break;
+        }
+        case dedrm::Container::Qishui: {
+            const QString keyText = qishuiKeyText(path, qishuiKey);
+            if (keyText.isEmpty()) {
+                result.status = kgm::Status::InvalidHeader;
+                result.message = "汽水音乐需要 PlayAuth 或 32 位 hex 密钥（界面填写，或在文件旁放置 .key）";
+                break;
+            }
+            const dedrm::qishui::KeyResult key =
+                dedrm::qishui::parseKey(keyText.toStdString());
+            if (!key.ok) {
+                result.status = kgm::Status::InvalidHeader;
+                result.message = key.error;
+                break;
+            }
+            result = dedrm::qishui::decrypt(input, key.key, progressFn, cancelFn);
             break;
         }
         case dedrm::Container::Unknown:

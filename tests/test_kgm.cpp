@@ -3,6 +3,7 @@
 #include "core/kgmdecryptor.h"
 #include "core/ncm/ncmdecryptor.h"
 #include "core/qmc/qmcdecryptor.h"
+#include "core/qishui/qishui.h"
 #include "core/kgmtables.h"
 #include "maskloader.h"
 #include "pathutils.h"
@@ -236,6 +237,7 @@ int main(int argc, char **argv)
     CHECK(util::decryptedBaseName(QStringLiteral("song.ncm")) == QStringLiteral("song-dedrm"));
     CHECK(util::decryptedBaseName(QStringLiteral("song.mflac")) == QStringLiteral("song-dedrm"));
     CHECK(util::decryptedBaseName(QStringLiteral("song.qmc0")) == QStringLiteral("song-dedrm"));
+    CHECK(util::decryptedBaseName(QStringLiteral("song.bin")) == QStringLiteral("song-dedrm"));
 
     CHECK(util::hasSupportedSuffix(QStringLiteral("song.kgm")));
     CHECK(util::hasSupportedSuffix(QStringLiteral("song.kgm.mp3")));
@@ -244,6 +246,7 @@ int main(int argc, char **argv)
     CHECK(util::hasSupportedSuffix(QStringLiteral("song.ncm")));
     CHECK(util::hasSupportedSuffix(QStringLiteral("song.mflac")));
     CHECK(util::hasSupportedSuffix(QStringLiteral("song.qmcflac")));
+    CHECK(util::hasSupportedSuffix(QStringLiteral("song.bin")));
     CHECK(!util::hasSupportedSuffix(QStringLiteral("song.mp3")));
 
     QTemporaryDir temporaryDir;
@@ -277,7 +280,26 @@ int main(int argc, char **argv)
           == dedrm::Container::Qmc);
     CHECK(dedrm::detectContainer(std::vector<std::uint8_t>{}, "song.mp3")
           == dedrm::Container::Unknown);
-    // 14. NCM end-to-end with a synthetic sample.
+    // 14. Qishui CENC MP4 + PlayAuth synthetic vector.
+    const auto qishuiEncrypted = readFixture("qishui/sample-encrypted.mp4");
+    const auto qishuiExpected = readFixture("qishui/sample-expected.mp4");
+    const auto qishuiPlayAuth = readFixture("qishui/sample.playauth");
+    CHECK(!qishuiEncrypted.empty());
+    CHECK(!qishuiExpected.empty());
+    CHECK(!qishuiPlayAuth.empty());
+    CHECK(dedrm::detectContainer(qishuiEncrypted, "sample.bin") == dedrm::Container::Qishui);
+    const std::string playAuthText(reinterpret_cast<const char *>(qishuiPlayAuth.data()),
+                                   qishuiPlayAuth.size());
+    const auto qishuiKey = dedrm::qishui::parseKey(playAuthText);
+    CHECK(qishuiKey.ok);
+    CHECK(qishuiKey.key[0] == 0x00 && qishuiKey.key[15] == 0xFF);
+    const kgm::Result qishuiResult =
+        dedrm::qishui::decrypt(qishuiEncrypted, qishuiKey.key);
+    CHECK(qishuiResult.status == kgm::Status::Ok);
+    CHECK(qishuiResult.format == kgm::Format::M4a);
+    CHECK(qishuiResult.audio == qishuiExpected);
+
+    // 15. NCM end-to-end with a synthetic sample.
     const auto ncmSample = readFixture("ncm/sample.ncm");
     const auto ncmExpected = readFixture("ncm/sample.mp3");
     CHECK(!ncmSample.empty());
@@ -288,7 +310,7 @@ int main(int argc, char **argv)
     CHECK(ncmResult.format == kgm::Format::Mp3);
     CHECK(ncmResult.audio == ncmExpected);
 
-    // 15. QMC key derivation/cipher against unlock-music vectors.
+    // 16. QMC key derivation/cipher against unlock-music vectors.
     for (const char *base : {"mflac_map", "mflac0_rc4"}) {
         const std::string prefix = std::string("qmc/") + base;
         const auto rawKey = readFixture((prefix + "_key_raw.bin").c_str());
@@ -312,7 +334,7 @@ int main(int argc, char **argv)
         CHECK(ok);
     }
 
-    // 16. QMC QTag container round-trip (map and RC4 keys).
+    // 17. QMC QTag container round-trip (map and RC4 keys).
     for (const char *fileName : {"qmc/mflac_map_key_raw.bin", "qmc/mflac0_rc4_key_raw.bin"}) {
         const auto rawKey = readFixture(fileName);
         CHECK(!rawKey.empty());

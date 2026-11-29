@@ -20,7 +20,7 @@ public:
 
 public slots:
     void run(const QStringList &files, const QString &outputDir, bool outputToSourceDir,
-             bool overwrite);
+             bool overwrite, const QString &qishuiKey);
 
 signals:
     void fileStarted(int index, const QString &fileName);

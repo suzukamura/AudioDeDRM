@@ -8,14 +8,14 @@
 
 namespace dedrm {
 
-// Containers that AudioDeDRM knows about.  Only Kgm/Vpr are implemented today;
-// Ncm/Qmc are detected so the UI can report a precise "planned" message.
+// Containers that AudioDeDRM knows about.
 enum class Container {
     Unknown,
     Kgm,
     Vpr,
     Ncm,
     Qmc,
+    Qishui,
 };
 
 // Detects the container from magic bytes first, then from the file extension

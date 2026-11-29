@@ -5,6 +5,7 @@
 #include "core/kgmdecryptor.h"
 #include "core/ncm/ncmdecryptor.h"
 #include "core/qmc/qmcdecryptor.h"
+#include "core/qishui/qishui.h"
 #include "maskloader.h"
 #include "pathutils.h"
 
@@ -21,10 +22,26 @@
 
 namespace {
 
+QString qishuiKeyText(const QString &path, const QString &globalKey)
+{
+    const QString trimmed = globalKey.trimmed();
+    if (!trimmed.isEmpty())
+        return trimmed;
+    for (const QString &suffix : {QStringLiteral(".key"), QStringLiteral(".playauth")}) {
+        QFile keyFile(path + suffix);
+        if (!keyFile.open(QIODevice::ReadOnly | QIODevice::Text))
+            continue;
+        const QString text = QString::fromUtf8(keyFile.readAll()).trimmed();
+        if (!text.isEmpty())
+            return text;
+    }
+    return {};
+}
+
 void printUsage(QTextStream &out)
 {
     out << "AudioDeDRM " << QCoreApplication::applicationVersion()
-        << " - 酷狗 KGM / KGMA / VPR 音频解锁\n\n"
+        << " - KGM / NCM / QMC / 汽水音乐音频解锁\n\n"
         << "用法:\n"
         << "  audiodedrm                         启动图形界面\n"
         << "  audiodedrm --cli [选项] 文件...     命令行批量解锁\n\n"
@@ -32,11 +49,14 @@ void printUsage(QTextStream &out)
         << "  -o, --out <目录>    输出目录（默认与源文件同目录）\n"
         << "      --overwrite     覆盖已存在的同名输出文件\n"
         << "      --quiet         仅输出每个文件的结果与摘要\n"
+        << "      --qishui-key <PlayAuth|32hex>\n"
+        << "                      汽水音乐密钥；也可放在音频旁 <文件>.key/.playauth\n"
         << "  -h, --help          显示本帮助\n"
         << "  -V, --version       显示版本与许可证信息\n\n"
         << "示例:\n"
         << "  audiodedrm --cli ~/Music/*.kgm\n"
-        << "  audiodedrm --cli --out ~/Music/unlocked --overwrite song.kgm\n\n"
+        << "  audiodedrm --cli --out ~/Music/unlocked --overwrite song.kgm\n"
+        << "  audiodedrm --cli --qishui-key 'PlayAuth...' song.bin\n\n"
         << "退出码: 0 全部成功, 1 有文件失败, 2 参数或环境错误\n";
 }
 
@@ -44,7 +64,8 @@ void printVersion(QTextStream &out)
 {
     out << "AudioDeDRM " << QCoreApplication::applicationVersion() << "\n"
         << "License: GNU GPL v3.0 or later <https://www.gnu.org/licenses/gpl-3.0.html>\n"
-        << "KGM algorithm and mask table: unlock-music (MIT), Copyright (c) 2019-2021 MengYX\n"
+        << "KGM/NCM/QMC: unlock-music (MIT), Copyright (c) 2019-2021 MengYX\n"
+        << "Qishui CENC: 520Qiuyu/qishui-decrypt-tool (MIT)\n"
         << "Built with Qt " << QLatin1String(qVersion()) << "\n";
 }
 
@@ -57,6 +78,7 @@ int runCli(const QStringList &arguments)
 
     QStringList files;
     QString outputDir;
+    QString qishuiKey;
     bool overwrite = false;
     bool quiet = false;
 
@@ -75,6 +97,13 @@ int runCli(const QStringList &arguments)
             overwrite = true;
         } else if (argument == QLatin1String("--quiet")) {
             quiet = true;
+        } else if (argument == QLatin1String("--qishui-key")
+                   || argument == QLatin1String("--qishui-playauth")) {
+            if (i + 1 >= arguments.size()) {
+                err << "错误：--qishui-key 需要一个 PlayAuth 或 32 位 hex 参数\n";
+                return 2;
+            }
+            qishuiKey = arguments.at(++i);
         } else if (argument == QLatin1String("-h") || argument == QLatin1String("--help")) {
             printUsage(out);
             return 0;
@@ -128,29 +157,27 @@ int runCli(const QStringList &arguments)
             continue;
         }
 
-        const QByteArray head = file.peek(16);
-        const auto *headRaw = reinterpret_cast<const std::uint8_t *>(head.constData());
-        const std::span<const std::uint8_t> headSpan(headRaw, static_cast<std::size_t>(head.size()));
-        const dedrm::Container container =
-            dedrm::detectContainer(headSpan, info.fileName().toStdString());
-        if (container == dedrm::Container::Unknown) {
-            ++failureCount;
-            err << "FAIL " << path
-                << "：不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC）\n";
-            continue;
-        }
-        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
-            && static_cast<std::uint64_t>(file.size()) > mask->maxAudioBytes() + 1024 * 1024) {
-            ++failureCount;
-            err << "FAIL " << path << "：KGM 文件过大，超出 64 MiB 解码上限\n";
-            continue;
-        }
-
+        const qint64 fileSize = file.size();
         const QByteArray data = file.readAll();
         file.close();
 
         const auto *raw = reinterpret_cast<const std::uint8_t *>(data.constData());
         const std::span<const std::uint8_t> input(raw, static_cast<std::size_t>(data.size()));
+        const dedrm::Container container =
+            dedrm::detectContainer(input, info.fileName().toStdString());
+        if (container == dedrm::Container::Unknown) {
+            ++failureCount;
+            err << "FAIL " << path
+                << "：不支持的文件格式（支持 KGM / KGMA / VPR / NCM / QMC / 汽水）\n";
+            continue;
+        }
+        if ((container == dedrm::Container::Kgm || container == dedrm::Container::Vpr)
+            && static_cast<std::uint64_t>(fileSize) > mask->maxAudioBytes() + 1024 * 1024) {
+            ++failureCount;
+            err << "FAIL " << path << "：KGM 文件过大，超出 64 MiB 解码上限\n";
+            continue;
+        }
+
         kgm::Result result;
         switch (container) {
         case dedrm::Container::Kgm:
@@ -167,6 +194,23 @@ int runCli(const QStringList &arguments)
         case dedrm::Container::Qmc: {
             const dedrm::QmcDecryptor decryptor;
             result = decryptor.decrypt(input);
+            break;
+        }
+        case dedrm::Container::Qishui: {
+            const QString keyText = qishuiKeyText(path, qishuiKey);
+            if (keyText.isEmpty()) {
+                result.status = kgm::Status::InvalidHeader;
+                result.message = "汽水音乐需要 PlayAuth 或 32 位 hex 密钥（--qishui-key，或文件旁 .key）";
+                break;
+            }
+            const dedrm::qishui::KeyResult key =
+                dedrm::qishui::parseKey(keyText.toStdString());
+            if (!key.ok) {
+                result.status = kgm::Status::InvalidHeader;
+                result.message = key.error;
+                break;
+            }
+            result = dedrm::qishui::decrypt(input, key.key);
             break;
         }
         case dedrm::Container::Unknown:

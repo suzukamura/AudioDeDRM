@@ -2,6 +2,7 @@
 #include "core/container.h"
 
 #include "core/kgmtables.h"
+#include "core/qishui/qishui.h"
 
 #include <algorithm>
 #include <array>
@@ -60,6 +61,11 @@ Container detectContainer(std::span<const std::uint8_t> data, std::string_view f
     if (isQmcExtension(lowerExtension(fileName)))
         return Container::Qmc;
 
+    // CENC MP4s (Soda/Qishui) have no distinctive magic in the first bytes,
+    // so this check only works when the caller supplies the whole file.
+    if (qishui::looksLikeCenc(data))
+        return Container::Qishui;
+
     return Container::Unknown;
 }
 
@@ -74,6 +80,8 @@ const char *containerName(Container container) noexcept
         return "NCM";
     case Container::Qmc:
         return "QMC";
+    case Container::Qishui:
+        return "Qishui";
     case Container::Unknown:
         break;
     }

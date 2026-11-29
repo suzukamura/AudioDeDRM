@@ -65,7 +65,8 @@ macOS：从 [Releases](https://github.com/suzukamura/AudioDeDRM/releases) 下载
 - KGM/NCM/QMC 解密算法、常量表与掩码数据来自 [unlock-music](https://gitee.com/ix64/unlock-music)，MIT License，Copyright © 2019-2021 MengYX；
 - Qt 6 以 LGPL-3.0 / GPL-3.0 动态链接；
 - README 中的 Pride Nyancat GIF 来自 mia1024/pride-nyancat，BSD-3-Clause 风格许可，见 [docs/pride-nyancat/LICENSE](docs/pride-nyancat/LICENSE)；
-- NCM 密钥解密使用 tiny-AES-c（Unlicense / public domain）。
+- NCM 密钥解密使用 tiny-AES-c（Unlicense / public domain）；
+- 汽水音乐 CENC/PlayAuth 算法来自 [qishui-decrypt-tool](https://github.com/520Qiuyu/qishui-decrypt-tool)，MIT License，Copyright © 2026 qiuyu。
 
 完整第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

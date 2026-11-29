@@ -75,6 +75,7 @@ private:
 
     QTableWidget *m_table = nullptr;
     QLineEdit *m_outputEdit = nullptr;
+    QLineEdit *m_qishuiKey = nullptr;
     QPushButton *m_browseButton = nullptr;
     QCheckBox *m_useSourceDir = nullptr;
     QCheckBox *m_overwrite = nullptr;

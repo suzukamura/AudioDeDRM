@@ -18,6 +18,7 @@ const QStringList &containerTokens()
         QStringLiteral("mflac"),  QStringLiteral("mflac0"), QStringLiteral("mgg"),
         QStringLiteral("mgg0"),   QStringLiteral("mgg1"),   QStringLiteral("mggl"),
         QStringLiteral("bkcmp3"), QStringLiteral("bkcflac"),QStringLiteral("bkcogg"),
+        QStringLiteral("bin"),
     };
     return tokens;
 }

@@ -46,6 +46,8 @@ qt_add_executable(audiodedrm
     src/core/qmc/qmcdecryptor.cpp
     src/core/qmc/qmcdecryptor.h
     src/core/qmc/qmc_tables.h
+    src/core/qishui/qishui.cpp
+    src/core/qishui/qishui.h
     third_party/tiny-aes-c/aes.c
     src/core/masktable.cpp
     src/core/masktable.h
@@ -133,6 +135,8 @@ if(AUDIODEDRM_BUILD_TESTS)
         src/core/qmc/qmcdecryptor.cpp
         src/core/qmc/qmcdecryptor.h
         src/core/qmc/qmc_tables.h
+        src/core/qishui/qishui.cpp
+        src/core/qishui/qishui.h
         third_party/tiny-aes-c/aes.c
         src/core/masktable.cpp
         src/core/masktable.h

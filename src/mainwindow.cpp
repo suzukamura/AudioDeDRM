@@ -73,7 +73,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     loadSettings();
     updateStartEnabled();
 
-    m_status->setText(tr("就绪 · 将 KGM / NCM / QMC 文件拖入窗口，或点击“添加文件”"));
+    m_status->setText(tr("就绪 · 将 KGM / NCM / QMC / 汽水文件拖入窗口，或点击“添加文件”"));
 }
 
 MainWindow::~MainWindow()
@@ -99,7 +99,7 @@ void MainWindow::createActions()
     m_addFolderAction = new QAction(style()->standardIcon(QStyle::SP_DirOpenIcon),
                                     tr("添加文件夹"), this);
     m_addFolderAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+O")));
-    m_addFolderAction->setStatusTip(tr("递归扫描文件夹中的 KGM / NCM / QMC 文件"));
+    m_addFolderAction->setStatusTip(tr("递归扫描文件夹中的 KGM / NCM / QMC / 汽水文件"));
 
     m_removeSelectedAction = new QAction(style()->standardIcon(QStyle::SP_TrashIcon),
                                          tr("移除选中"), this);
@@ -184,6 +184,18 @@ void MainWindow::createWidgets()
     outputRow->addWidget(m_useSourceDir);
     layout->addLayout(outputRow);
 
+    auto *keyRow = new QHBoxLayout;
+    keyRow->setSpacing(8);
+    keyRow->addWidget(new QLabel(tr("汽水密钥："), central));
+    m_qishuiKey = new QLineEdit(central);
+    m_qishuiKey->setPlaceholderText(
+        tr("PlayAuth 或 32 位 hex；留空则读取文件旁 .key / .playauth"));
+    m_qishuiKey->setClearButtonEnabled(true);
+    m_qishuiKey->setToolTip(
+        tr("汽水音乐每个文件通常需要不同密钥。批量处理时可为每个文件放置同名 .key 文件。"));
+    keyRow->addWidget(m_qishuiKey, 1);
+    layout->addLayout(keyRow);
+
     auto *actionRow = new QHBoxLayout;
     actionRow->setSpacing(8);
     m_overwrite = new QCheckBox(tr("覆盖同名文件"), central);
@@ -215,7 +227,7 @@ void MainWindow::createWidgets()
     auto *licenseLabel =
         new QLabel(tr("GPL-3.0-or-later · Qt %1").arg(QString::fromLatin1(qVersion())), this);
     licenseLabel->setToolTip(tr("本程序以 GNU GPL v3 或更高版本发布。\n"
-                                "KGM 解密算法与掩码表移植自 MIT 许可的 unlock-music 项目。"));
+                                "KGM/NCM/QMC 算法来自 unlock-music；汽水算法来自 qishui-decrypt-tool（均为 MIT）。"));
     statusBar()->addPermanentWidget(licenseLabel);
 
     connect(m_browseButton, &QPushButton::clicked, this, &MainWindow::browseOutputDir);
@@ -295,10 +307,11 @@ void MainWindow::addFiles()
     const QString patterns = QStringLiteral(
         "*.kgm *.kgma *.vpr *.kpm *.kgm.* *.kgma.* *.vpr.* *.kpm.* "
         "*.ncm *.qmc0 *.qmc2 *.qmc3 *.qmcflac *.qmcogg *.tkm "
-        "*.mflac *.mflac0 *.mgg *.mgg0 *.mgg1 *.mggl *.bkcmp3 *.bkcflac *.bkcogg");
+        "*.mflac *.mflac0 *.mgg *.mgg0 *.mgg1 *.mggl *.bkcmp3 *.bkcflac *.bkcogg "
+        "*.bin *.mp4 *.m4a");
     const QStringList files = QFileDialog::getOpenFileNames(
         this, tr("选择加密音频"), QString(),
-        tr("酷狗加密音频 (%1);;所有文件 (*)").arg(patterns));
+        tr("加密音频 (%1);;所有文件 (*)").arg(patterns));
     if (!files.isEmpty())
         addPaths(files);
 }
@@ -491,9 +504,10 @@ void MainWindow::startDecrypt()
 
     DecryptWorker *worker = m_worker;
     const bool overwrite = m_overwrite->isChecked();
+    const QString qishuiKey = m_qishuiKey->text().trimmed();
     connect(m_thread, &QThread::started, worker,
-            [worker, files, outputDir, useSource, overwrite] {
-                worker->run(files, outputDir, useSource, overwrite);
+            [worker, files, outputDir, useSource, overwrite, qishuiKey] {
+                worker->run(files, outputDir, useSource, overwrite, qishuiKey);
             });
     connect(worker, &DecryptWorker::fileStarted, this, &MainWindow::onFileStarted);
     connect(worker, &DecryptWorker::fileProgress, this, &MainWindow::onFileProgress);
@@ -622,6 +636,7 @@ void MainWindow::setBusy(bool busy)
     m_clearAction->setEnabled(!busy);
     m_useSourceDir->setEnabled(!busy);
     m_overwrite->setEnabled(!busy);
+    m_qishuiKey->setEnabled(!busy);
     const bool customOutput = !m_useSourceDir->isChecked();
     m_outputEdit->setEnabled(!busy && customOutput);
     m_browseButton->setEnabled(!busy && customOutput);

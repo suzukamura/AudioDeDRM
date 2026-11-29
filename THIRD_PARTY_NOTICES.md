@@ -88,3 +88,17 @@ QMC v2 的腾讯 TEA 密钥派生参考 Go `golang.org/x/crypto/tea` 与 unlock-
 - Copyright (c) 2015 The Go Authors
 - Copyright 2021 MengYX
 - BSD-3-Clause，完整文本见 `third_party/tea/LICENSE`
+
+
+---
+
+## 7. qishui-decrypt-tool（MIT）
+
+汽水音乐 CENC MP4 / PlayAuth 算法移植自：
+
+- 来源：<https://github.com/520Qiuyu/qishui-decrypt-tool>
+- 文件：`lib/cenc.js`、`lib/decode-spade.js`
+- 许可证：MIT
+- Copyright (c) 2026 qiuyu
+
+本项目独立重写为 C++；未包含该项目的 macOS 安装包或商业音频。
