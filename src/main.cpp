@@ -39,7 +39,10 @@ int main(int argc, char *argv[])
     }
 
     Application app(argc, argv);
-    QApplication::setApplicationDisplayName(QStringLiteral("音频解锁工具"));
+    // The software name stays AudioDeDRM (QCoreApplication::setApplicationName).
+    // Keep the display name empty so the compositor does not append it to the
+    // user-facing window title "音频解锁工具".
+    QApplication::setApplicationDisplayName(QString());
     // Do not call setDesktopFileName(): without an installed .desktop file Qt's
     // portal registration fails with "App info not found for 'audiodedrm'".
     // The desktop file installed by CMake / install.sh provides app identity.

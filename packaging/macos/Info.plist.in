@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>音频解锁工具</string>
+    <string>AudioDeDRM</string>
     <key>CFBundleDisplayName</key>
-    <string>音频解锁工具</string>
+    <string>AudioDeDRM</string>
     <key>CFBundleIdentifier</key>
     <string>local.audiodedrm.audiodedrm</string>
     <key>CFBundleVersion</key>

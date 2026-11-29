@@ -111,7 +111,7 @@ void MainWindow::createActions()
     m_quitAction = new QAction(tr("退出"), this);
     m_quitAction->setShortcut(QKeySequence::Quit);
     m_quitAction->setMenuRole(QAction::QuitRole);
-    m_aboutAction = new QAction(tr("关于音频解锁工具"), this);
+    m_aboutAction = new QAction(tr("关于 AudioDeDRM"), this);
     m_aboutAction->setMenuRole(QAction::AboutRole);
     m_licenseAction = new QAction(tr("许可证与第三方声明"), this);
     m_aboutQtAction = new QAction(tr("关于 Qt"), this);
@@ -779,7 +779,7 @@ void MainWindow::showLicenses()
 void MainWindow::showAbout()
 {
     QDialog dialog(this);
-    dialog.setWindowTitle(tr("关于音频解锁工具"));
+    dialog.setWindowTitle(tr("关于 AudioDeDRM"));
     dialog.setWindowIcon(makeAppIcon());
     dialog.setMinimumWidth(560);
 
@@ -796,7 +796,7 @@ void MainWindow::showAbout()
 
     auto *titleBox = new QVBoxLayout;
     titleBox->setSpacing(2);
-    auto *title = new QLabel(tr("音频解锁工具"), &dialog);
+    auto *title = new QLabel(QStringLiteral("AudioDeDRM"), &dialog);
     QFont titleFont = title->font();
     titleFont.setPointSize(titleFont.pointSize() + 9);
     titleFont.setBold(true);
